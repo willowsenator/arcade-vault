@@ -4,6 +4,15 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # react and react-dom must be the exact same version, so their version updates arrive in
+      # one pull request with their type definitions, major versions included.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
     ignore:
       # eslint-config-next bundles eslint-plugin-react, which does not support ESLint 10 yet
       - dependency-name: "eslint"
