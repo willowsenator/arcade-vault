@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import PlayerScreen from "./PlayerScreen";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -48,6 +48,10 @@ const renderPlayer = (game = rocas) =>
   );
 
 describe("PlayerScreen with the asteroids engine", () => {
+  afterAll(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
@@ -55,7 +59,12 @@ describe("PlayerScreen with the asteroids engine", () => {
     supabase.insertScore.mockReset().mockResolvedValue(undefined);
     supabase.createClient.mockReset().mockReturnValue({ __browser: true });
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    if (vi.isFakeTimers()) {
+      act(() => vi.runOnlyPendingTimers());
+    }
+    vi.useRealTimers();
+  });
 
   it("renders the canvas instead of the mock arena and never ticks a fake score", () => {
     renderPlayer();

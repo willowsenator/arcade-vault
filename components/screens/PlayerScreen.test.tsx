@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -34,6 +34,10 @@ const save = async () => {
 };
 
 describe("PlayerScreen", () => {
+  afterAll(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
@@ -41,6 +45,9 @@ describe("PlayerScreen", () => {
     supabase.createClient.mockReset().mockReturnValue({ __browser: true });
   });
   afterEach(() => {
+    if (vi.isFakeTimers()) {
+      act(() => vi.runOnlyPendingTimers());
+    }
     vi.useRealTimers();
     vi.restoreAllMocks();
   });

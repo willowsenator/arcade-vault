@@ -27,6 +27,21 @@ describe("AboutScreen", () => {
     vi.unstubAllGlobals();
   });
 
+  it("clears validation timers when the form unmounts", () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(<AboutScreen />);
+      fireEvent.click(screen.getByText("▶ ENVIAR MENSAJE"));
+      fireEvent.click(screen.getByText("▶ ENVIAR MENSAJE"));
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("shakes the form and does not show success when a required field is empty", () => {
     vi.useFakeTimers();
     render(<AboutScreen />);
@@ -36,12 +51,22 @@ describe("AboutScreen", () => {
     );
     expect(screen.queryByText("VAULT-OS // TERMINAL")).not.toBeInTheDocument();
     expect(global.fetch).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
     act(() => {
-      vi.advanceTimersByTime(400);
+      vi.advanceTimersByTime(399);
+    });
+    expect(screen.getByText("▶ ENVIAR MENSAJE").closest("form")).toHaveClass(
+      "shake",
+    );
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1);
     });
     expect(
       screen.getByText("▶ ENVIAR MENSAJE").closest("form"),
     ).not.toHaveClass("shake");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
 

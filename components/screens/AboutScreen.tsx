@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useReveal } from "@/lib/useReveal";
 
 function HighlightIcon({ kind }: { kind: "HEART" | "BROWSER" | "PLANT" }) {
@@ -75,6 +75,15 @@ export default function AboutScreen() {
   const [showError, setShowError] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const validationTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const timers = validationTimers.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -82,10 +91,12 @@ export default function AboutScreen() {
       setShake(true);
       setShowError(true);
       setSendError(null);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        validationTimers.current.delete(timer);
         setShake(false);
         setShowError(false);
       }, 400);
+      validationTimers.current.add(timer);
       return;
     }
     setSending(true);
