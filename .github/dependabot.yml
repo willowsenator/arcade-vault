@@ -13,6 +13,14 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      # The same packages for security updates, which the group above does not cover.
+      react-security:
+        applies-to: security-updates
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
     ignore:
       # eslint-config-next bundles eslint-plugin-react, which does not support ESLint 10 yet
       - dependency-name: "eslint"
